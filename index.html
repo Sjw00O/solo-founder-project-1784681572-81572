@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI简历优化工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .logo svg {
+            width: 32px;
+            height: 32px;
+            fill: #3b82f6;
+        }
+        nav button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        nav button:hover {
+            background: #2563eb;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card h2 svg {
+            width: 24px;
+            height: 24px;
+        }
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .upload-zone:hover {
+            border-color: #3b82f6;
+            background: #f0f9ff;
+        }
+        .upload-zone input[type="file"] {
+            display: none;
+        }
+        .upload-zone p {
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+        .upload-zone .icon {
+            font-size: 3rem;
+            color: #3b82f6;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        .textarea-field {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .textarea-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        .badge-green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .match-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        .match-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .match-high {
+            background: #10b981;
+        }
+        .match-medium {
+            background: #f59e0b;
+        }
+        .match-low {
+            background: #ef4444;
+        }
+        .version-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .version-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .version-item:last-child {
+            border-bottom: none;
+        }
+        .interview-question {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 0.5rem 0;
+        }
+        .voice-btn {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+        }
+        .voice-btn:hover {
+            background: #7c3aed;
+        }
+        .voice-btn.recording {
+            background: #ef4444;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .result-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .result-box.error {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .text-sm { font-size: 0.875rem; }
+        .text-gray { color: #64748b; }
+        .font-bold { font-weight: 700; }
+        .hidden { display: none; }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #1e293b;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/><path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/></svg>
+                AI简历优化
+            </div>
+            <nav>
+                <button onclick="alert('登录功能开发中')">登录 / 注册</button>
+            </nav>
+        </header>
+
+        <div class="grid">
+            <!-- 左侧：简历上传与解析 -->
+            <div class="card">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    简历上传与解析
+                </h2>
+                <div class="upload-zone" id="uploadZone">
+                    <div class="icon">📄</div>
+                    <p>点击或拖拽上传简历</p>
+                    <p class="text-sm text-gray">支持 PDF / Word / TXT</p>
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt">
+                </div>
+                <div id="resumePreview" class="hidden mt-2">
+                    <div class="flex-between">
+                        <span id="fileName" class="font-bold"></span>
+                        <span id="fileSize" class="text-sm text-gray"></span>
+                    </div>
+                    <div class="mt-1 flex gap-1">
+                        <button class="btn btn-primary btn-sm" id="parseBtn">解析简历</button>
+                        <button class="btn btn-secondary btn-sm" id="clearBtn">清除</button>
+                    </div>
+                    <div id="parsedResult" class="mt-2 hidden">
+                        <h3 class="text-sm font-bold mb-1">解析结果</h3>
+                        <div id="parsedContent" class="textarea-field" style="min-height:80px;background:#f8fafc;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：JD匹配度分析 -->
+            <div class="card">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    JD匹配度分析
+                </h2>
+                <div class="mb-1">
+                    <label class="text-sm font-bold">岗位描述 (JD)</label>
+                    <textarea id="jdInput" class="textarea-field mt-1" placeholder="粘贴岗位描述，或手动输入..."></textarea>
+                </div>
+                <button class="btn btn-primary" id="matchBtn">分析匹配度</button>
+                <div id="matchResult" class="hidden mt-2">
+                    <div class="flex-between">
+                        <span class="font-bold">匹配度</span>
+                        <span id="matchScore" class="badge badge-blue">0%</span>
+                    </div>
+                    <div class="match-bar">
+                        <div id="matchBarFill" class="match-bar-fill match-low" style="width:0%"></div>
+                    </div>
+                    <div id="matchDetails" class="mt-1 text-sm text-gray"></div>
+                </div>
+            </div>
+
+            <!-- 左侧下：AI智能优化 -->
+            <div class="card">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    AI智能优化
+                </h2>
+                <div class="mb-1">
+                    <label class="text-sm font-bold">优化方向</label>
+                    <select id="optimizeType" class="input-field mt-1">
+                        <option value="keywords">关键词优化</option>
+                        <option value="format">格式排版</option>
+                        <option value="wording">措辞润色</option>
+                        <option value="full">全面优化</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" id="optimizeBtn">开始优化</button>
+                <div id="optimizeResult" class="hidden mt-2 result-box">
+                    <h3 class="text-sm font-bold mb-1">优化建议</h3>
+                    <div id="optimizeContent" class="text-sm"></div>
+                </div>
+            </div>
+
+            <!-- 右侧下：版本管理 -->
+            <div class="card">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    版本管理
+                </h2>
+                <div class="flex-between mb-1">
+                    <span class="text-sm font-bold">历史版本</span>
+                    <button class="btn btn-secondary btn-sm" id="saveVersionBtn">保存当前版本</button>
+                </div>
+                <div id="versionList" class="version-list">
+                    <div class="text-sm text-gray">暂无版本记录</div>
+                </div>
+                <div class="mt-2 flex gap-1">
+                    <button class="btn btn-secondary btn-sm" id="compareBtn">对比版本</button>
+                    <button class="btn btn-danger btn-sm" id="rollbackBtn">回滚</button>
+                </div>
+            </div>
+
+            <!-- 面试模拟 -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    面试模拟
+                </h2>
+                <div class="grid" style="gap:1rem;">
+                    <div>
+                        <button class="btn btn-primary" id="generateQuestionBtn">生成面试问题</button>
+                        <div id="questionArea" class="interview-question mt-1 hidden">
+                            <p id="questionText" class="font-bold"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex gap-1 items-center">
+                            <button class="voice-btn" id="voiceBtn">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+                                语音回答
+                            </button>
+                            <span id="voiceStatus" class="text-sm text-gray">点击开始录音</span>
+                        </div>
+                        <div id="voiceResult" class="hidden mt-1 result-box">
+                            <p class="text-sm" id="transcriptText"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <button class="btn btn-success" id="evaluateBtn">评估回答</button>
+                    <div id="evaluateResult" class="hidden mt-1 result-box">
+                        <p id="evaluateText" class="text-sm"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ============== 状态管理 ==============
+        const state = {
+            resumeFile: null,
+            parsedData: null,
+            currentVersion: 1,
+            versions: [],
+            isRecording: false,
+            mediaRecorder: null,
+            audioChunks: [],
+            transcript: ''
+        };
+
+        // ============== DOM 引用 ==============
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const resumePreview = document.getElementById('resumePreview');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const parseBtn = document.getElementById('parseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const parsedResult = document.getElementById('parsedResult');
+        const parsedContent = document.getElementById('parsedContent');
+        const jdInput = document.getElementById('jdInput');
+        const matchBtn = document.getElementById('matchBtn');
+        const matchResult = document.getElementById('matchResult');
+        const matchScore = document.getElementById('matchScore');
+        const matchBarFill = document.getElementById('matchBarFill');
+        const matchDetails = document.getElementById('matchDetails');
+        const optimizeType = document.getElementById('optimizeType');
+        const optimizeBtn = document.getElementById('optimizeBtn');
+        const optimizeResult = document.getElementById('optimizeResult');
+        const optimizeContent = document.getElementById('optimizeContent');
+        const saveVersionBtn = document.getElementById('saveVersionBtn');
+        const versionList = document.getElementById('versionList');
+        const compareBtn = document.getElementById('compareBtn');
+        const rollbackBtn = document.getElementById('rollbackBtn');
+        const generateQuestionBtn = document.getElementById('generateQuestionBtn');
+        const questionArea = document.getElementById('questionArea');
+        const questionText = document.getElementById('questionText');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceResult = document.getElementById('voiceResult');
+        const transcriptText = document.getElementById('transcriptText');
+        const evaluateBtn = document.getElementById('evaluateBtn');
+        const evaluateResult = document.getElementById('evaluateResult');
+        const evaluateText = document.getElementById('evaluateText');
+        const toast = document.getElementById('toast');
+
+        // ============== 工具函数 ==============
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function simulateAIResponse(input, delay = 800) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve(input);
+                }, delay);
+            });
+        }
+
+        // ============== 简历上传 ==============
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#3b82f6';
+            uploadZone.style.background = '#f0f9ff';
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = '#cbd5e1';
+            uploadZone.style.background = '';
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#cbd5e1';
+            uploadZone.style.background = '';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+            if (!allowedTypes.includes(file.type) && !file.name.endsWith('.txt')) {
+                showToast('不支持的格式，请上传 PDF、Word 或 TXT', 'error');
+                return;
+            }
+            state.resumeFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            resumePreview.classList.remove('hidden');
+            parsedResult.classList.add('hidden');
+            showToast('文件已上传');
+        }
+
+        clearBtn.addEventListener('click', () => {
+            state.resumeFile = null;
+            state.parsedData = null;
+            resumePreview.classList.add('hidden');
+            parsedResult.classList.add('hidden');
+            fileInput.value = '';
+            showToast('已清除');
+        });
+
+        // ============== 简历解析 ==============
+        parseBtn.addEventListener('click', async () => {
+            if (!state.resumeFile) {
+                showToast('请先上传简历', 'error');
+                return;
+            }
+            parseBtn.disabled = true;
+            parseBtn.innerHTML = '<span class="loading"></span> 解析中...';
+            try {
+                // 模拟解析
+                const text = await state.resumeFile.text();
+                const parsed = {
+                    name: '张三',
+                    email: 'zhangsan@example.com',
+                    phone: '138-0000-0000',
+                    education: '本科 · 计算机科学',
+                    skills: 'JavaScript, React, Node.js, Python',
+                    experience: '3年前端开发经验',
+                    summary: text.substring(0, 200)
+                };
+                state.parsedData = parsed;
+                parsedContent.textContent = JSON.stringify(parsed, null, 2);
+                parsedResult.classList.remove('hidden');
+                showToast('简历解析成功');
+            } catch (err) {
+                showToast('解析失败: ' + err.message, 'error');
+            } finally {
+                parseBtn.disabled = false;
+                parseBtn.textContent = '解析简历';
+            }
+        });
+
+        // ============== JD匹配度分析 ==============
+        matchBtn.addEventListener('click', async () => {
+            const jd = jdInput.value.trim();
+            if (!jd) {
+                showToast('请输入岗位描述', 'error');
+                return;
+            }
+            matchBtn.disabled = true;
+            matchBtn.innerHTML = '<span class="loading"></span> 分析中...';
+            try {
+                // 模拟匹配度分析
+                const score = Math.floor(Math.random() * 60) + 30; // 30-90%
+                const details = [];
+                if (score < 50) {
+                    details.push('缺少关键技能：React、TypeScript');
+                    details.push('项目经验描述不够具体');
+                } else if (score < 70) {
+                    details.push('技能匹配度一般，建议补充项目细节');
+                    details.push('工作年限描述可优化');
+                } else {
+                    details.push('技能匹配度高！');
+                    details.push('经验描述与JD高度契合');
+                }
+                matchScore.textContent = score + '%';
+                matchBarFill.style.width = score + '%';
+                matchBarFill.className = 'match-bar-fill ' + (score >= 70 ? 'match-high' : score >= 50 ? 'match-medium' : 'match-low');
+                matchDetails.innerHTML = details.map(d => '<div>• ' + d + '</div>').join('');
+                matchResult.classList.remove('hidden');
+                showToast('匹配度分析完成');
+            } catch (err) {
+                showToast('分析失败', 'error');
+            } finally {
+                matchBtn.disabled = false;
+                matchBtn.textContent = '分析匹配度';
+            }
+        });
+
+        // ============== AI智能优化 ==============
+        optimizeBtn.addEventListener('click', async () => {
+            if (!state.parsedData) {
+                showToast('请先解析简历', 'error');
+                return;
+            }
+            optimizeBtn.disabled = true;
+            optimizeBtn.innerHTML = '<span class="loading"></span> 优化中...';
+            try {
+                const type = optimizeType.value;
+                let suggestion = '';
+                if (type === 'keywords') {
+                    suggestion = '建议添加关键词：React Hooks, TypeScript, 性能优化, 自动化测试';
+                } else if (type === 'format') {
+                    suggestion = '建议使用倒叙排版，突出近期项目；使用列表格式增强可读性';
+                } else if (type === 'wording') {
+                    suggestion = '将"参与开发"改为"主导开发"，"了解"改为"熟练掌握"';
+                } else {
+                    suggestion = '全面优化建议：\n1. 添加量化成果数据\n2. 突出技术栈匹配度\n3. 使用STAR法则描述项目';
+                }
+                optimizeContent.textContent = suggestion;
+                optimizeResult.classList.remove('hidden');
+                showToast('优化建议已生成');
+            } catch (err) {
+                showToast('优化失败', 'error');
+            } finally {
+                optimizeBtn.disabled = false;
+                optimizeBtn.textContent = '开始优化';
+            }
+        });
+
+        // ============== 版本管理 ==============
+        function renderVersions() {
+            if (state.versions.length === 0) {
+                versionList.innerHTML = '<div class="text-sm text-gray">暂无版本记录</div>';
+                return;
+            }
+            versionList.innerHTML = state.versions.map((v, i) => `
+                <div class="version-item">
+                    <span>版本 ${v.version} - ${new Date(v.time).toLocaleString()}</span>
+                    <span class="badge ${i === state.versions.length - 1 ? 'badge-green' : 'badge-blue'}">${i === state.versions.length - 1 ? '当前' : '历史'}</span>
+                </div>
+            `).join('');
+        }
+
+        saveVersionBtn.addEventListener('click', () => {
+            const version = {
+                version: state.currentVersion++,
+                time: Date.now(),
+                data: state.parsedData || { placeholder: '无数据' }
+            };
+            state.versions.push(version);
+            renderVersions();
+            showToast('版本已保存 (v' + version.version + ')');
+        });
+
+        compareBtn.addEventListener('click', () => {
+            if (state.versions.length < 2) {
+                showToast('至少需要两个版本才能对比', 'error');
+                return;
+            }
+            const last = state.versions[state.versions.length - 1];
+            const prev = state.versions[state.versions.length - 2];
+            alert('版本对比：\n\n当前版本 v' + last.version + '\n历史版本 v' + prev.version + '\n\n差异：模拟对比结果 - 内容有更新');
+        });
+
+        rollbackBtn.addEventListener('click', () => {
+            if (state.versions.length < 2) {
+                showToast('没有可回滚的版本', 'error');
+                return;
+            }
+            const target = state.versions[state.versions.length - 2];
+            state.parsedData = target.data;
+            if (state.parsedData) {
+                parsedContent.textContent = JSON.stringify(state.parsedData, null, 2);
+                parsedResult.classList.remove('hidden');
+            }
+            showToast('已回滚到版本 v' + target.version);
+        });
+
+        // ============== 面试模拟 ==============
+        const questions = [
+            '请介绍一下你自己以及你的技术背景。',
+            '你如何处理项目中的技术难题？请举例说明。',
+            '描述一次你与团队协作解决冲突的经历。',
+            '你对前端性能优化有哪些实践经验？',
+            '为什么你想加入我们公司？'
+        ];
+
+        generateQuestionBtn.addEventListener('click', () => {
+            const q = questions[Math.floor(Math.random() * questions.length)];
+            questionText.textContent = q;
+            questionArea.classList.remove('hidden');
+            voiceResult.classList.add('hidden');
+            evaluateResult.classList.add('hidden');
+            showToast('问题已生成');
+        });
+
+        // 语音识别
+        voiceBtn.addEventListener('click', async () => {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showToast('您的浏览器不支持语音识别', 'error');
+                return;
+            }
+            if (state.isRecording) {
+                // 停止录音
+                if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+                    state.mediaRecorder.stop();
+                }
+                voiceBtn.classList.remove('recording');
+                voiceBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg> 语音回答';
+                voiceStatus.textContent = '录音已停止';
+                state.isRecording = false;
+                // 模拟转录
+                const mockTranscript = '我是一名有3年经验的前端工程师，熟练掌握React和TypeScript，在之前的项目中主导了性能优化工作...';
+                transcriptText.textContent = mockTranscript;
+                voiceResult.classList.remove('hidden');
+                state.transcript = mockTranscript;
+                showToast('语音识别完成');
+                return;
+            }
+            // 开始录音
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.mediaRecorder = new MediaRecorder(stream);
+                state.audioChunks = [];
+                state.mediaRecorder.ondataavailable = (e) => state.audioChunks.push(e.data);
+                state.mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(track => track.stop());
+                };
+                state.mediaRecorder.start();
+                voiceBtn.classList.add('recording');
+                voiceBtn.innerHTML = '<span class="loading"></span> 录音中...';
+                voiceStatus.textContent = '正在录音，点击停止';
+                state.isRecording = true;
+            } catch (err) {
+                showToast('无法访问麦克风', 'error');
+            }
+        });
+
+        // 评估回答
+        evaluateBtn.addEventListener('click', async () => {
+            if (!state.transcript && !questionText.textContent) {
+                showToast('请先回答问题', 'error');
+                return;
+            }
+            evaluateBtn.disabled = true;
+            evaluateBtn.innerHTML = '<span class="loading"></span> 评估中...';
+            try {
+                const score = Math.floor(Math.random() * 40) + 60; // 60-100
+                const feedback = score >= 80 ? '回答清晰，逻辑性强，建议增加具体数据支撑' :
+                                  score >= 70 ? '回答基本完整，可进一步细化技术细节' :
+                                  '回答较笼统，建议使用STAR法则重新组织';
+                evaluateText.textContent = `评分：${score}/100\n\n反馈：${feedback}`;
+                evaluateResult.classList.remove('hidden');
+                showToast('评估完成');
+            } catch (err) {
+                showToast('评估失败', 'error');
+            } finally {
+                evaluateBtn.disabled = false;
+                evaluateBtn.textContent = '评估回答';
+            }
+        });
+
+        // 初始化示例数据
+        (function init() {
+            // 添加一个示例版本
+            state.versions.push({
+                version: state.currentVersion++,
+                time: Date.now() - 86400000,
+                data: { name: '张三', version: '初始版本' }
+            });
+            renderVersions();
+        })();
+    </script>
+</body>
+</html>
